@@ -8,31 +8,33 @@ the information collected during the conversation.
 
 def create_initial_state():
     """
-    Create the initial conversation state.
-
-    Returns:
-        dict: Empty state following the shared JSON data contract.
+    Create the initial conversation state using
+    the shared JSON data contract.
     """
     return {
         "project_overview": {
             "name": "",
             "description": ""
         },
+
         "stakeholders": [],
+
         "functional_requirements": [],
+
         "non_functional_requirements": [],
+
         "technical_constraints": [],
+
         "missing_fields": [],
+
         "open_questions": []
     }
 
 
 def update_state(state, new_data):
     """
-    Update the current conversation state with newly extracted data.
-
-    Existing information is preserved unless new_data provides
-    a new value for the same field.
+    Update the current conversation state with newly
+    extracted information.
 
     Args:
         state (dict): Current conversation state.
@@ -48,30 +50,57 @@ def update_state(state, new_data):
     if not isinstance(new_data, dict):
         raise TypeError("new_data must be a dictionary")
 
-    for key, value in new_data.items():
+    # Update Project Overview
+    if "project_overview" in new_data:
+        project_overview = new_data["project_overview"]
 
-        # Handle project overview separately
-        if key == "project_overview":
-            if not isinstance(value, dict):
-                continue
+        if isinstance(project_overview, dict):
 
-            if "name" in value and value["name"]:
-                state["project_overview"]["name"] = value["name"]
+            if project_overview.get("name"):
+                state["project_overview"]["name"] = (
+                    project_overview["name"]
+                )
 
-            if "description" in value and value["description"]:
-                state["project_overview"]["description"] = value["description"]
+            if project_overview.get("description"):
+                state["project_overview"]["description"] = (
+                    project_overview["description"]
+                )
 
-        # Handle list-based fields
-        elif key in [
-            "stakeholders",
-            "functional_requirements",
-            "non_functional_requirements",
-            "technical_constraints",
-            "missing_fields",
-            "open_questions"
-        ]:
-            if isinstance(value, list):
-                state[key] = value
+    # Update Stakeholders
+    if "stakeholders" in new_data:
+        if isinstance(new_data["stakeholders"], list):
+            state["stakeholders"] = new_data["stakeholders"]
+
+    # Update Functional Requirements
+    if "functional_requirements" in new_data:
+        if isinstance(new_data["functional_requirements"], list):
+            state["functional_requirements"] = (
+                new_data["functional_requirements"]
+            )
+
+    # Update Non-Functional Requirements
+    if "non_functional_requirements" in new_data:
+        if isinstance(new_data["non_functional_requirements"], list):
+            state["non_functional_requirements"] = (
+                new_data["non_functional_requirements"]
+            )
+
+    # Update Technical Constraints
+    if "technical_constraints" in new_data:
+        if isinstance(new_data["technical_constraints"], list):
+            state["technical_constraints"] = (
+                new_data["technical_constraints"]
+            )
+
+    # Update Missing Fields
+    if "missing_fields" in new_data:
+        if isinstance(new_data["missing_fields"], list):
+            state["missing_fields"] = new_data["missing_fields"]
+
+    # Update Open Questions
+    if "open_questions" in new_data:
+        if isinstance(new_data["open_questions"], list):
+            state["open_questions"] = new_data["open_questions"]
 
     return state
 
@@ -91,9 +120,9 @@ def get_state(state):
 
 def reset_state():
     """
-    Reset the conversation state.
+    Create a new empty conversation state.
 
     Returns:
-        dict: A new empty conversation state.
+        dict: Empty conversation state.
     """
     return create_initial_state()
