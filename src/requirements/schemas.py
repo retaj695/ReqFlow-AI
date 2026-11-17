@@ -1,4 +1,5 @@
 
+
 from pydantic import BaseModel, Field
 from typing import List, Literal
 
@@ -35,6 +36,22 @@ class TechnicalConstraint(BaseModel):
     ] = "pending_confirmation"
 
 
+# Correction
+class Correction(BaseModel):
+    action: Literal["update", "delete", "add", "none"] = "none"
+
+    requirement_type: Literal[
+        "functional",
+        "non_functional",
+        "technical_constraint"
+    ] | None = None
+
+    requirement_id: str | None = None
+    description: str = ""
+    needs_clarification: bool = False
+    clarification_question: str = ""
+
+
 # Main Requirements Data
 class RequirementData(BaseModel):
     project_overview: ProjectOverview = Field(
@@ -63,4 +80,8 @@ class RequirementData(BaseModel):
 
     open_questions: List[str] = Field(
         default_factory=list
+    )
+
+    correction: Correction = Field(
+        default_factory=Correction
     )
