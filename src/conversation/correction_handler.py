@@ -51,6 +51,9 @@ def handle_correction(state, correction_data):
     elif requirement_type == "non_functional":
         requirements = state.get("non_functional_requirements", [])
 
+    elif requirement_type == "technical_constraint":
+        requirements = state.get("technical_constraints", [])
+
     else:
         return state
 
