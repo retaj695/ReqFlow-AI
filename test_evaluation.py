@@ -53,11 +53,27 @@ test_cases = [
 ]
 
 
+def is_api_unavailable(error):
+    message = str(error).lower()
+
+    api_errors = [
+        "429",
+        "resource exhausted",
+        "quota exceeded",
+        "503",
+        "service unavailable",
+        "high demand"
+    ]
+
+    return any(code in message for code in api_errors)
+
+
 extractor = InformationExtractor(prompt_type="improved")
 
 evaluation_results = []
 
 for test in test_cases:
+
     print("\n" + "=" * 60)
     print(test["name"])
     print("=" * 60)
@@ -67,29 +83,45 @@ for test in test_cases:
         "category": test["category"],
         "input": test["message"],
         "status": "failed",
-        "result": None,
+        "requirement_data": None,
+        "correction": None,
         "error": None
     }
 
     try:
-        result = extractor.extract_requirements(
+        requirement_data, correction = extractor.extract_requirements(
             user_message=test["message"],
             current_data=test.get("previous_data")
         )
 
         test_result["status"] = "completed"
-        test_result["result"] = result
+        test_result["requirement_data"] = requirement_data
+        test_result["correction"] = correction
 
-        print("\nGemini Result:\n")
+        print("\nRequirement Data:\n")
         print(json.dumps(
-            result,
+            requirement_data,
+            indent=4,
+            ensure_ascii=False
+        ))
+
+        print("\nCorrection:\n")
+        print(json.dumps(
+            correction,
             indent=4,
             ensure_ascii=False
         ))
 
     except Exception as error:
+
         test_result["error"] = str(error)
-        print(f"\nTest failed: {error}")
+
+        if is_api_unavailable(error):
+            test_result["status"] = "api_unavailable"
+            print(f"\nAPI unavailable: {error}")
+        else:
+            test_result["status"] = "failed"
+            print(f"\nTest failed: {error}")
 
     evaluation_results.append(test_result)
 
@@ -105,14 +137,35 @@ output_path.write_text(
     encoding="utf-8"
 )
 
+
 print("\n" + "=" * 60)
 print("EVALUATION SUMMARY")
 print("=" * 60)
+
+completed = sum(
+    result["status"] == "completed"
+    for result in evaluation_results
+)
+
+failed = sum(
+    result["status"] == "failed"
+    for result in evaluation_results
+)
+
+api_unavailable = sum(
+    result["status"] == "api_unavailable"
+    for result in evaluation_results
+)
 
 for result in evaluation_results:
     print(
         f'{result["test_name"]}: {result["status"]}'
     )
+
+print("\nTotal Tests:", len(evaluation_results))
+print("Completed:", completed)
+print("Failed:", failed)
+print("API Unavailable:", api_unavailable)
 
 print("\nResults saved to:")
 print(output_path.resolve())

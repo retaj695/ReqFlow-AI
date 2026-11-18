@@ -28,6 +28,7 @@ class Requirement(BaseModel):
 
 # Technical Constraints
 class TechnicalConstraint(BaseModel):
+    id: str
     description: str
     source: Literal["client", "ai_suggestion"]
     confirmation_status: Literal[
@@ -35,7 +36,7 @@ class TechnicalConstraint(BaseModel):
     ] = "pending_confirmation"
 
 
-# Correction
+# Correction (Independent Object)
 class Correction(BaseModel):
     action: Literal["update", "delete", "add", "none"] = "none"
 
@@ -51,7 +52,7 @@ class Correction(BaseModel):
     clarification_question: str = ""
 
 
-# Main Requirements Data
+# Main Requirements Data (Seven Sections Only)
 class RequirementData(BaseModel):
     project_overview: ProjectOverview = Field(
         default_factory=ProjectOverview
@@ -79,8 +80,4 @@ class RequirementData(BaseModel):
 
     open_questions: List[str] = Field(
         default_factory=list
-    )
-
-    correction: Correction = Field(
-        default_factory=Correction
     )

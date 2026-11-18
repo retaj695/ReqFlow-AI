@@ -1,13 +1,13 @@
-
 import json
 import re
-from src.schemas import RequirementData
-from src.llm.gemini_client import GeminiClient
+
+from src.schemas import RequirementData, Correction
+from src.llm.llm_provider import LLMProvider
 from src.llm.prompt_manager import load_prompt
 
 
 class InformationExtractor:
-    """Extract and validate software requirements using Gemini."""
+    """Extract and validate software requirements using multiple LLMs."""
 
     REQUIRED_FIELDS = {
         "project_overview",
@@ -42,18 +42,32 @@ class InformationExtractor:
         "technical_constraint"
     ]
 
+    REQUIREMENT_SECTIONS = {
+        "functional": "functional_requirements",
+        "non_functional": "non_functional_requirements",
+        "technical_constraint": "technical_constraints"
+    }
+
+    REQUIREMENT_ID_PATTERNS = {
+        "functional": r"FR-\d{2,}",
+        "non_functional": r"NFR-\d{2,}",
+        "technical_constraint": r"TC-\d{2,}"
+    }
+
     def __init__(self, prompt_type="improved"):
-        self.gemini = GeminiClient()
+        self.llm_provider = LLMProvider()
         self.prompt_type = prompt_type
 
     def extract_requirements(self, user_message, current_data=None):
-        """Extract requirements and detect requested corrections."""
+        """Extract requirements and return correction separately."""
 
         if not isinstance(user_message, str) or not user_message.strip():
             raise ValueError("User message cannot be empty.")
 
-        system_prompt = load_prompt(self.prompt_type)
+        if current_data is not None and not isinstance(current_data, dict):
+            raise ValueError("Current project data must be a dictionary.")
 
+        system_prompt = load_prompt(self.prompt_type)
         previous_data = current_data or {}
 
         full_prompt = f"""
@@ -79,18 +93,30 @@ Identify the target requirement ID using previous project data.
 Never guess a requirement ID.
 If the target is unclear, request clarification.
 
-Return the complete JSON object, including the correction object.
+Technical constraints must have IDs such as TC-01.
+Functional requirements must have IDs such as FR-01.
+Non-functional requirements must have IDs such as NFR-01.
+
+Return the complete JSON response with the seven project sections
+and a separate correction object.
 """
 
-        response_text = self.gemini.generate_response(full_prompt)
+        response_text = self.llm_provider.generate_response(full_prompt)
 
-        return self._parse_response(response_text)
+        print("\nRAW LLM RESPONSE:")
+        print(response_text)
+        print("\nEND RAW RESPONSE\n")
 
-    def _parse_response(self, response_text):
-        """Parse and validate Gemini's JSON response."""
+        return self._parse_response(
+            response_text,
+            current_data=previous_data
+        )
+
+    def _parse_response(self, response_text, current_data=None):
+        """Parse and validate requirements and correction separately."""
 
         if not isinstance(response_text, str) or not response_text.strip():
-            raise ValueError("Gemini returned an empty response.")
+            raise ValueError("LLM returned an empty response.")
 
         cleaned_response = re.sub(
             r"^```(?:json)?\s*|\s*```$",
@@ -101,16 +127,14 @@ Return the complete JSON object, including the correction object.
 
         try:
             data = json.loads(cleaned_response)
-
         except json.JSONDecodeError as error:
             raise ValueError(
-                f"Gemini returned invalid JSON: {error}"
+                f"LLM returned invalid JSON: {error}"
             ) from error
 
         if not isinstance(data, dict):
             raise ValueError("Response must be a JSON object.")
 
-        # Validate main JSON structure
         missing_fields = self.REQUIRED_FIELDS - data.keys()
 
         if missing_fields:
@@ -125,7 +149,18 @@ Return the complete JSON object, including the correction object.
                 f"Unexpected JSON fields: {extra_fields}"
             )
 
-        # Project Overview
+        # Separate correction from project data
+        correction_data = data.pop("correction")
+
+        # Normalize null correction text fields
+        if isinstance(correction_data, dict):
+            if correction_data.get("description") is None:
+                correction_data["description"] = ""
+
+            if correction_data.get("clarification_question") is None:
+                correction_data["clarification_question"] = ""
+
+        # Validate project overview
         overview = data["project_overview"]
 
         if not isinstance(overview, dict):
@@ -137,7 +172,11 @@ Return the complete JSON object, including the correction object.
             "project_overview"
         )
 
+        # Normalize null values to empty strings
         for field in ["name", "description"]:
+            if overview[field] is None:
+                overview[field] = ""
+
             if not isinstance(overview[field], str):
                 raise ValueError(
                     f"project_overview.{field} must be a string."
@@ -153,13 +192,12 @@ Return the complete JSON object, including the correction object.
             if not isinstance(data[field], list):
                 raise ValueError(f"{field} must be a list.")
 
-        # Stakeholders
+        # Validate stakeholders
         for item in data["stakeholders"]:
-            self._require_fields(
-                item,
-                {"name", "role"},
-                "stakeholder"
-            )
+            if not isinstance(item, dict):
+                raise ValueError(
+                    "Each stakeholder item must be an object."
+                )
 
             self._check_exact_fields(
                 item,
@@ -167,26 +205,57 @@ Return the complete JSON object, including the correction object.
                 "stakeholder"
             )
 
-        # Functional and Non-Functional Requirements
-        for section in [
-            "functional_requirements",
-            "non_functional_requirements"
-        ]:
-            required = {
-                "id",
-                "description",
-                "priority",
-                "source",
-                "confirmation_status"
-            }
+            if (
+                not isinstance(item["name"], str)
+                or not item["name"].strip()
+            ):
+                raise ValueError(
+                    "stakeholder.name must be a non-empty string."
+                )
 
+            if not isinstance(item["role"], str):
+                raise ValueError(
+                    "stakeholder.role must be a string."
+                )
+
+        # Validate functional and non-functional requirements
+        requirement_fields = {
+            "id",
+            "description",
+            "priority",
+            "source",
+            "confirmation_status"
+        }
+
+        requirement_sections = [
+            ("functional_requirements", "functional"),
+            ("non_functional_requirements", "non_functional")
+        ]
+
+        for section, requirement_type in requirement_sections:
             for item in data[section]:
-                self._require_fields(item, required, section)
-                self._check_exact_fields(item, required, section)
+                self._require_fields(
+                    item,
+                    requirement_fields,
+                    section
+                )
+
+                self._check_exact_fields(
+                    item,
+                    requirement_fields,
+                    section
+                )
+
                 self._validate_classification(item)
 
-        # Technical Constraints
+                self._validate_requirement_id(
+                    item["id"],
+                    requirement_type
+                )
+
+        # Validate technical constraints
         technical_fields = {
+            "id",
             "description",
             "source",
             "confirmation_status"
@@ -207,7 +276,12 @@ Return the complete JSON object, including the correction object.
 
             self._validate_classification(item)
 
-        # Missing Fields and Open Questions
+            self._validate_requirement_id(
+                item["id"],
+                "technical_constraint"
+            )
+
+        # Validate missing fields and open questions
         for field in ["missing_fields", "open_questions"]:
             if not all(
                 isinstance(value, str) and value.strip()
@@ -217,18 +291,22 @@ Return the complete JSON object, including the correction object.
                     f"All items in {field} must be non-empty strings."
                 )
 
-
-        # Correction object
-        self._validate_correction(data["correction"])
-
+        # Validate project data and correction independently
         validated_data = RequirementData.model_validate(data)
 
-        return validated_data.model_dump()
+        validated_correction = self._validate_correction(
+            correction_data,
+            current_data=current_data
+        )
+
+        return (
+            validated_data.model_dump(),
+            validated_correction.model_dump()
+        )
 
     @staticmethod
     def _require_fields(item, fields, section):
         """Check required fields and their data types."""
-
 
         if not isinstance(item, dict):
             raise ValueError(
@@ -269,6 +347,23 @@ Return the complete JSON object, including the correction object.
                 f"{section} is missing fields: {missing_fields}"
             )
 
+    def _validate_requirement_id(self, requirement_id, requirement_type):
+        """Validate requirement ID format."""
+
+        pattern = self.REQUIREMENT_ID_PATTERNS[requirement_type]
+
+        if not re.fullmatch(pattern, requirement_id):
+            expected_prefix = {
+                "functional": "FR",
+                "non_functional": "NFR",
+                "technical_constraint": "TC"
+            }[requirement_type]
+
+            raise ValueError(
+                f"{requirement_type} ID must follow "
+                f"{expected_prefix}-01 format."
+            )
+
     def _validate_classification(self, item):
         """Validate requirement classification values."""
 
@@ -290,8 +385,40 @@ Return the complete JSON object, including the correction object.
                 "AI suggestions cannot be confirmed without client approval."
             )
 
-    def _validate_correction(self, correction):
-        """Validate the correction object."""
+    def _get_existing_requirement_ids(self, current_data):
+        """Collect existing requirement IDs from previous project data."""
+
+        existing_ids = {
+            "functional": set(),
+            "non_functional": set(),
+            "technical_constraint": set()
+        }
+
+        if current_data is None:
+            return existing_ids
+
+        if not isinstance(current_data, dict):
+            raise ValueError("Current project data must be a dictionary.")
+
+        for requirement_type, section in self.REQUIREMENT_SECTIONS.items():
+            items = current_data.get(section, [])
+
+            if not isinstance(items, list):
+                raise ValueError(
+                    f"Previous {section} must be a list."
+                )
+
+            for item in items:
+                if isinstance(item, dict):
+                    requirement_id = item.get("id")
+
+                    if isinstance(requirement_id, str):
+                        existing_ids[requirement_type].add(requirement_id)
+
+        return existing_ids
+
+    def _validate_correction(self, correction, current_data=None):
+        """Validate correction as an independent object."""
 
         if not isinstance(correction, dict):
             raise ValueError("correction must be an object.")
@@ -328,7 +455,10 @@ Return the complete JSON object, including the correction object.
             raise ValueError("Invalid requirement type.")
 
         if requirement_id is not None:
-            if not isinstance(requirement_id, str) or not requirement_id.strip():
+            if (
+                not isinstance(requirement_id, str)
+                or not requirement_id.strip()
+            ):
                 raise ValueError("Invalid requirement ID.")
 
         if not isinstance(description, str):
@@ -349,6 +479,35 @@ Return the complete JSON object, including the correction object.
             if not needs_clarification:
                 raise ValueError(
                     "A target requirement ID is required for this action."
+                )
+
+        # Validate the target ID format and existence
+        if action in ["update", "delete"] and requirement_id is not None:
+
+            if requirement_type is not None:
+                pattern = self.REQUIREMENT_ID_PATTERNS[requirement_type]
+
+                if not re.fullmatch(pattern, requirement_id):
+                    raise ValueError(
+                        "Correction requirement ID does not match its type."
+                    )
+
+            existing_ids = self._get_existing_requirement_ids(current_data)
+
+            if requirement_type is not None:
+                target_exists = (
+                    requirement_id in existing_ids[requirement_type]
+                )
+            else:
+                target_exists = any(
+                    requirement_id in ids
+                    for ids in existing_ids.values()
+                )
+
+            if not target_exists:
+                raise ValueError(
+                    f"Target requirement ID '{requirement_id}' "
+                    "does not exist in previous project data."
                 )
 
         if (
@@ -386,3 +545,5 @@ Return the complete JSON object, including the correction object.
                 raise ValueError(
                     "Action none cannot require clarification."
                 )
+
+        return Correction.model_validate(correction)
