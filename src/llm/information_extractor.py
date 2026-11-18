@@ -1,9 +1,10 @@
 import json
 import re
 
-from src.schemas import RequirementData, Correction
-from src.llm.llm_provider import LLMProvider
-from src.llm.prompt_manager import load_prompt
+from schemas import RequirementData, Correction
+from llm.llm_provider import LLMProvider
+from llm.prompt_manager import load_prompt
+
 
 
 class InformationExtractor:

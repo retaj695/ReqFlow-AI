@@ -4,196 +4,24 @@
             "test_name": "Test 1 - Normal Input",
             "input": "\n    The project name is Library Management System.\n    I want to build a system where users can log in.\n    Administrators should manage books.\n    The system must respond within two seconds.\n    ",
             "initial": {
-                "status": "completed",
-                "requirement_data": {
-                    "project_overview": {
-                        "name": "Library Management System",
-                        "description": ""
-                    },
-                    "stakeholders": [],
-                    "functional_requirements": [
-                        {
-                            "id": "FR-01",
-                            "description": "Users can log in to the system.",
-                            "priority": "Medium",
-                            "source": "client",
-                            "confirmation_status": "confirmed"
-                        },
-                        {
-                            "id": "FR-02",
-                            "description": "Administrators can manage books (add, edit, delete, view).",
-                            "priority": "Medium",
-                            "source": "client",
-                            "confirmation_status": "confirmed"
-                        }
-                    ],
-                    "non_functional_requirements": [
-                        {
-                            "id": "NFR-01",
-                            "description": "System must respond to user actions within two seconds.",
-                            "priority": "Medium",
-                            "source": "client",
-                            "confirmation_status": "confirmed"
-                        }
-                    ],
-                    "technical_constraints": [],
-                    "missing_fields": [
-                        "Project description",
-                        "Stakeholder information"
-                    ],
-                    "open_questions": [
-                        "What authentication mechanism should be used for user login (e.g., password, SSO, OAuth)?",
-                        "Are there any additional roles or permissions besides administrators?",
-                        "Should the system support features such as book search, reservation, or borrowing?",
-                        "Are there any security, scalability, or availability requirements beyond the response time?"
-                    ]
-                },
-                "correction": {
-                    "action": "none",
-                    "requirement_type": null,
-                    "requirement_id": null,
-                    "description": "",
-                    "needs_clarification": false,
-                    "clarification_question": ""
-                }
+                "status": "failed",
+                "error": "No LLM providers configured. Please add at least one API key to your .env file."
             },
             "improved": {
-                "status": "completed",
-                "requirement_data": {
-                    "project_overview": {
-                        "name": "Library Management System",
-                        "description": "A library management system that allows users to log in and administrators to manage books."
-                    },
-                    "stakeholders": [],
-                    "functional_requirements": [
-                        {
-                            "id": "FR-01",
-                            "description": "Users can log in",
-                            "priority": "Medium",
-                            "source": "client",
-                            "confirmation_status": "confirmed"
-                        },
-                        {
-                            "id": "FR-02",
-                            "description": "Administrators can manage books",
-                            "priority": "Medium",
-                            "source": "client",
-                            "confirmation_status": "confirmed"
-                        }
-                    ],
-                    "non_functional_requirements": [
-                        {
-                            "id": "NFR-01",
-                            "description": "The system must respond within two seconds",
-                            "priority": "Medium",
-                            "source": "client",
-                            "confirmation_status": "confirmed"
-                        }
-                    ],
-                    "technical_constraints": [],
-                    "missing_fields": [
-                        "Stakeholder information",
-                        "Technical constraints"
-                    ],
-                    "open_questions": [
-                        "Who are the stakeholders and what are their roles?",
-                        "Are there any technical constraints or preferred technologies for the system?"
-                    ]
-                },
-                "correction": {
-                    "action": "none",
-                    "requirement_type": null,
-                    "requirement_id": null,
-                    "description": "",
-                    "needs_clarification": false,
-                    "clarification_question": ""
-                }
+                "status": "failed",
+                "error": "No LLM providers configured. Please add at least one API key to your .env file."
             }
         },
         {
             "test_name": "Test 2 - Incomplete Input",
             "input": "\n        I need an application for my business.\n        Customers should be able to create accounts.\n        ",
             "initial": {
-                "status": "completed",
-                "requirement_data": {
-                    "project_overview": {
-                        "name": "",
-                        "description": "I need an application for my business."
-                    },
-                    "stakeholders": [],
-                    "functional_requirements": [
-                        {
-                            "id": "FR-01",
-                            "description": "Customers should be able to create accounts.",
-                            "priority": "Medium",
-                            "source": "client",
-                            "confirmation_status": "confirmed"
-                        }
-                    ],
-                    "non_functional_requirements": [],
-                    "technical_constraints": [],
-                    "missing_fields": [
-                        "project name",
-                        "stakeholder information",
-                        "non-functional requirements",
-                        "technical constraints"
-                    ],
-                    "open_questions": [
-                        "What is the name of the project?",
-                        "Who are the key stakeholders and what are their roles?",
-                        "Are there any non-functional requirements (e.g., performance, security, usability) that should be considered?",
-                        "Are there any technical constraints (e.g., platform, technology stack, integration requirements) for the application?"
-                    ]
-                },
-                "correction": {
-                    "action": "none",
-                    "requirement_type": null,
-                    "requirement_id": null,
-                    "description": "",
-                    "needs_clarification": false,
-                    "clarification_question": ""
-                }
+                "status": "failed",
+                "error": "No LLM providers configured. Please add at least one API key to your .env file."
             },
             "improved": {
-                "status": "completed",
-                "requirement_data": {
-                    "project_overview": {
-                        "name": "",
-                        "description": "Application for the business that enables customers to create accounts."
-                    },
-                    "stakeholders": [],
-                    "functional_requirements": [
-                        {
-                            "id": "FR-01",
-                            "description": "Customers can create accounts.",
-                            "priority": "Medium",
-                            "source": "client",
-                            "confirmation_status": "confirmed"
-                        }
-                    ],
-                    "non_functional_requirements": [],
-                    "technical_constraints": [],
-                    "missing_fields": [
-                        "project name",
-                        "stakeholder information",
-                        "non-functional requirements",
-                        "technical constraints"
-                    ],
-                    "open_questions": [
-                        "What is the name of the project?",
-                        "Who are the stakeholders and what are their roles?",
-                        "Are there any non-functional requirements such as performance, security, or availability?",
-                        "Are there any technical constraints, like preferred programming language, platform, or database?"
-                    ]
-                },
-                "correction": {
-                    "action": "none",
-                    "requirement_type": null,
-                    "requirement_id": null,
-                    "description": "",
-                    "needs_clarification": false,
-                    "clarification_question": ""
-                }
+                "status": "failed",
+                "error": "No LLM providers configured. Please add at least one API key to your .env file."
             }
         }
     ],
@@ -202,26 +30,12 @@
             "test_name": "Test 1 - Normal Input",
             "prompts": {
                 "initial": {
-                    "status": "completed",
-                    "functional_requirements": 2,
-                    "non_functional_requirements": 1,
-                    "technical_constraints": 0,
-                    "stakeholders": 0,
-                    "missing_fields": 2,
-                    "open_questions": 4,
-                    "correction_action": "none",
-                    "needs_clarification": false
+                    "status": "failed",
+                    "error": "No LLM providers configured. Please add at least one API key to your .env file."
                 },
                 "improved": {
-                    "status": "completed",
-                    "functional_requirements": 2,
-                    "non_functional_requirements": 1,
-                    "technical_constraints": 0,
-                    "stakeholders": 0,
-                    "missing_fields": 2,
-                    "open_questions": 2,
-                    "correction_action": "none",
-                    "needs_clarification": false
+                    "status": "failed",
+                    "error": "No LLM providers configured. Please add at least one API key to your .env file."
                 }
             }
         },
@@ -229,34 +43,20 @@
             "test_name": "Test 2 - Incomplete Input",
             "prompts": {
                 "initial": {
-                    "status": "completed",
-                    "functional_requirements": 1,
-                    "non_functional_requirements": 0,
-                    "technical_constraints": 0,
-                    "stakeholders": 0,
-                    "missing_fields": 4,
-                    "open_questions": 4,
-                    "correction_action": "none",
-                    "needs_clarification": false
+                    "status": "failed",
+                    "error": "No LLM providers configured. Please add at least one API key to your .env file."
                 },
                 "improved": {
-                    "status": "completed",
-                    "functional_requirements": 1,
-                    "non_functional_requirements": 0,
-                    "technical_constraints": 0,
-                    "stakeholders": 0,
-                    "missing_fields": 4,
-                    "open_questions": 4,
-                    "correction_action": "none",
-                    "needs_clarification": false
+                    "status": "failed",
+                    "error": "No LLM providers configured. Please add at least one API key to your .env file."
                 }
             }
         }
     ],
     "execution_summary": {
         "total_runs": 4,
-        "completed": 4,
-        "failed": 0,
+        "completed": 0,
+        "failed": 4,
         "api_unavailable": 0
     }
 }

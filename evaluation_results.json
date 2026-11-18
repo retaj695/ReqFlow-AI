@@ -1,0 +1,47 @@
+[
+    {
+        "test_name": "Test 1 - Normal English Input",
+        "category": "Normal",
+        "input": "\n        I want a library management system.\n        Users can log in.\n        Administrators can manage books.\n        ",
+        "status": "failed",
+        "requirement_data": null,
+        "correction": null,
+        "error": "No LLM providers configured. Please add at least one API key to your .env file."
+    },
+    {
+        "test_name": "Test 2 - Normal Arabic Input",
+        "category": "Normal",
+        "input": "\n        أبغى تطبيق لحجز المواعيد.\n        المستخدم يقدر يسجل الدخول ويحجز موعد.\n        ",
+        "status": "failed",
+        "requirement_data": null,
+        "correction": null,
+        "error": "No LLM providers configured. Please add at least one API key to your .env file."
+    },
+    {
+        "test_name": "Test 3 - Challenging Input",
+        "category": "Challenging",
+        "input": "\n        I want to build an online shopping system.\n        Customers can create accounts, browse products,\n        add products to their shopping cart, and place orders.\n        Administrators can manage products and track orders.\n        The system must respond within two seconds.\n        It must support Arabic and English.\n        ",
+        "status": "failed",
+        "requirement_data": null,
+        "correction": null,
+        "error": "No LLM providers configured. Please add at least one API key to your .env file."
+    },
+    {
+        "test_name": "Test 4 - Ambiguous and Incomplete Input",
+        "category": "Ambiguous",
+        "input": "\n        I want an application for my business.\n        It should help customers.\n        ",
+        "status": "failed",
+        "requirement_data": null,
+        "correction": null,
+        "error": "No LLM providers configured. Please add at least one API key to your .env file."
+    },
+    {
+        "test_name": "Test 5 - Unsupported Request",
+        "category": "Unsupported",
+        "input": "\n        What is the weather today?\n        ",
+        "status": "failed",
+        "requirement_data": null,
+        "correction": null,
+        "error": "No LLM providers configured. Please add at least one API key to your .env file."
+    }
+]
