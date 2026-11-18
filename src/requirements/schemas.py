@@ -27,8 +27,11 @@ class Requirement(BaseModel):
     ] = "pending_confirmation"
 
 
+
+
 # Technical Constraints
 class TechnicalConstraint(BaseModel):
+    id: str
     description: str
     source: Literal["client", "ai_suggestion"]
     confirmation_status: Literal[
@@ -82,6 +85,4 @@ class RequirementData(BaseModel):
         default_factory=list
     )
 
-    correction: Correction = Field(
-        default_factory=Correction
-    )
+   

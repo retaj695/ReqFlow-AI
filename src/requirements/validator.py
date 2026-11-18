@@ -19,11 +19,17 @@ def validate_requirement_data(data: RequirementData):
         errors.append("Project description is required.")
 
     # Check stakeholders
+    if not data.stakeholders:
+        errors.append("At least one stakeholder is required.")
+
     for stakeholder in data.stakeholders:
         if not stakeholder.name.strip():
             errors.append("Stakeholder name cannot be empty.")
 
     # Check functional requirements
+    if not data.functional_requirements:
+        errors.append("At least one functional requirement is required.")
+
     for requirement in data.functional_requirements:
         if not requirement.id.strip():
             errors.append("Functional requirement ID is required.")
@@ -34,6 +40,9 @@ def validate_requirement_data(data: RequirementData):
             )
 
     # Check non-functional requirements
+    if not data.non_functional_requirements:
+        errors.append("At least one non-functional requirement is required.")
+
     for requirement in data.non_functional_requirements:
         if not requirement.id.strip():
             errors.append("Non-functional requirement ID is required.")
@@ -44,9 +53,17 @@ def validate_requirement_data(data: RequirementData):
             )
 
     # Check technical constraints
+    if not data.technical_constraints:
+        errors.append("At least one technical constraint is required.")
+
     for constraint in data.technical_constraints:
+        if not constraint.id.strip():
+            errors.append("Technical constraint ID is required.")
+
         if not constraint.description.strip():
-            errors.append("Technical constraint description cannot be empty.")
+            errors.append(
+                f"Technical constraint {constraint.id} has no description."
+            )
 
     # AI suggestions must not be treated as confirmed requirements
     all_requirements = (
@@ -74,7 +91,6 @@ def validate_requirement_data(data: RequirementData):
                 "AI suggested technical constraints cannot be "
                 "confirmed without client approval."
             )
-
 
     return errors
 

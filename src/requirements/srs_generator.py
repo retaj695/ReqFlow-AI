@@ -72,7 +72,7 @@ def generate_srs(data: RequirementData) -> str:
     srs += "\n## 5. Technical Constraints\n"
 
     for constraint in constraints:
-        srs += f"- {constraint.description}\n"
+         srs += f"- **{constraint.id}**: {constraint.description}\n"
 
     srs += "\n## 6. Missing Information\n"
 

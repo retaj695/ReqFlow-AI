@@ -1,5 +1,5 @@
 
-from schemas import RequirementData
+from schemas import RequirementData, Correction
 
 
 data = RequirementData(
@@ -18,35 +18,73 @@ data = RequirementData(
         }
     ],
 
-    correction={
-        "action": "update",
-        "requirement_type": "functional",
-        "requirement_id": "FR-01",
-        "description": "Users must log in using email verification.",
-        "needs_clarification": False,
-        "clarification_question": ""
-    }
+    technical_constraints=[
+        {
+            "id": "TC-01",
+            "description": "The system must use Python",
+            "source": "client",
+            "confirmation_status": "confirmed"
+        }
+    ]
 )
+
+
+# Create Correction separately
+correction = Correction(
+    action="update",
+    requirement_type="functional",
+    requirement_id="FR-01",
+    description="Users must log in using email verification.",
+    needs_clarification=False,
+    clarification_question=""
+)
+
+
+# Convert Correction to the format expected by Correction Handler
+correction_data = {
+    "correction": correction.model_dump()
+}
 
 
 print(data.model_dump_json(indent=4))
 
 
-# Test correction data
 print("\n--- Test Results ---")
 
-if data.correction.action == "update":
+# Test 1: Correction Action
+if correction.action == "update":
     print("Test 1 - Correction Action: PASS")
 else:
     print("Test 1 - Correction Action: FAIL")
 
-if data.correction.requirement_id == "FR-01":
+
+# Test 2: Requirement ID
+if correction.requirement_id == "FR-01":
     print("Test 2 - Requirement ID: PASS")
 else:
     print("Test 2 - Requirement ID: FAIL")
 
-if data.correction.description:
+
+# Test 3: Correction Description
+if correction.description:
     print("Test 3 - Correction Description: PASS")
 else:
     print("Test 3 - Correction Description: FAIL")
+
+
+# Test 4: Correction Data Format
+if (
+    "correction" in correction_data
+    and correction_data["correction"]["action"] == "update"
+):
+    print("Test 4 - Correction Data Format: PASS")
+else:
+    print("Test 4 - Correction Data Format: FAIL")
+
+
+# Test 5: Correction Requirement Type
+if correction_data["correction"]["requirement_type"] == "functional":
+    print("Test 5 - Correction Requirement Type: PASS")
+else:
+    print("Test 5 - Correction Requirement Type: FAIL")
 
