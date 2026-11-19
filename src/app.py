@@ -4,9 +4,11 @@ from io import BytesIO
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from ui.language_manager import get_text, initialize_language
-from ui.chat_interface import render_chat_interface
-from ui.progress_view import (
+from src.requirements.srs_generator import generate_srs
+from src.requirements.schemas import RequirementData
+from src.ui.language_manager import get_text, initialize_language
+from src.ui.chat_interface import render_chat_interface
+from src.ui.progress_view import (
     render_progress,
     render_requirements_summary
 )
@@ -1079,71 +1081,80 @@ elif st.session_state.page == "workspace":
                 "You can download your document as PDF or Markdown."
             )
 
-            # إنشاء ملف Markdown
-            markdown_file = generate_srs_markdown(
-                data,
-                language
-            )
+# إنشاء ملف Markdown فقط بعد اكتمال المعلومات المطلوبة
+required_fields = [
+    data.get("project_overview", {}).get("name"),
+    data.get("project_overview", {}).get("description"),
+    data.get("stakeholders"),
+    data.get("functional_requirements"),
+    data.get("non_functional_requirements"),
+    data.get("technical_constraints")
+]
 
-            # إنشاء ملف PDF
-            try:
+if all(required_fields):
+    requirement_data = RequirementData(**data)
+    markdown_file = generate_srs(requirement_data)
 
-                pdf_file = generate_srs_pdf(
-                    data,
-                    language
-                )
+    # إنشاء ملف PDF
+    try:
+        pdf_file = generate_srs_pdf(
+            data,
+            language
+        )
+        pdf_error = None
 
-                pdf_error = None
+    except Exception as error:
+        pdf_file = None
+        pdf_error = error
 
-            except Exception as error:
+else:
+    markdown_file = None
+    pdf_file = None
+    pdf_error = None
 
-                pdf_file = None
-                pdf_error = error
 
-            # أزرار التحميل
-            col1, col2 = st.columns(2)
+# أزرار التحميل
+col1, col2 = st.columns(2)
 
-            with col1:
+with col1:
 
-                st.download_button(
-                    label=(
-                        "⬇️ تحميل مستند SRS بصيغة Markdown"
-                        if is_ar else
-                        "⬇️ Download SRS as Markdown"
-                    ),
-                    data=markdown_file.encode("utf-8"),
-                    file_name="ReqFlow_AI_SRS.md",
-                    mime="text/markdown",
-                    use_container_width=True,
-                    key="download_srs_markdown"
-                )
+    if markdown_file is not None:
 
-            with col2:
+        st.download_button(
+            label=(
+                "⬇️ تحميل مستند SRS بصيغة Markdown"
+                if is_ar else
+                "⬇️ Download SRS as Markdown"
+            ),
+            data=markdown_file.encode("utf-8"),
+            file_name="ReqFlow_AI_SRS.md",
+            mime="text/markdown",
+            use_container_width=True,
+            key="download_srs_markdown"
+        )
 
-                if pdf_file is not None:
+with col2:
 
-                    st.download_button(
-                        label=(
-                            "⬇️ تحميل مستند SRS بصيغة PDF"
-                            if is_ar else
-                            "⬇️ Download SRS as PDF"
-                        ),
-                        data=pdf_file,
-                        file_name="ReqFlow_AI_SRS.pdf",
-                        mime="application/pdf",
-                        use_container_width=True,
-                        key="download_srs_pdf"
-                    )
+    if pdf_file is not None:
 
-                else:
+        st.download_button(
+            label=(
+                "⬇️ تحميل مستند SRS بصيغة PDF"
+                if is_ar else
+                "⬇️ Download SRS as PDF"
+            ),
+            data=pdf_file,
+            file_name="ReqFlow_AI_SRS.pdf",
+            mime="application/pdf",
+            use_container_width=True,
+            key="download_srs_pdf"
+        )
 
-                    st.error(
-                        f"حدث خطأ أثناء إنشاء ملف PDF: {pdf_error}"
-                        if is_ar else
-                        f"Error generating PDF: {pdf_error}"
-                    )
+    elif markdown_file is not None:
 
-    st.markdown(
-        '<div class="footer">✦ ReqFlow AI · Built with Streamlit</div>',
-        unsafe_allow_html=True
-    )
+        st.error(
+            f"حدث خطأ أثناء إنشاء ملف PDF: {pdf_error}"
+            if is_ar else
+            f"Error generating PDF: {pdf_error}"
+        )
+        

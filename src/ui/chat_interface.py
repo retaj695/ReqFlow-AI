@@ -3,8 +3,7 @@ import re
 
 from ui.language_manager import get_text
 from ui.error_handler import validate_message
-from llm.information_extractor import InformationExtractor
-
+from conversation.conversation_manager import ConversationManager
 
 # =====================================
 # SESSION INITIALIZATION
@@ -18,10 +17,8 @@ def initialize_chat():
     if "requirement_data" not in st.session_state:
         st.session_state.requirement_data = None
 
-    if "requirement_extractor" not in st.session_state:
-        st.session_state.requirement_extractor = InformationExtractor(
-            prompt_type="improved"
-        )
+    if "conversation_manager" not in st.session_state:
+        st.session_state.conversation_manager = ConversationManager()
 
 
 # =====================================
@@ -636,21 +633,11 @@ def render_chat_interface(language="العربية"):
         ):
 
             # Get previously saved project information
-            current_data = (
-                st.session_state.get("requirement_data")
-                or st.session_state.get("requirements_data")
-                or {}
-            )
+            conversation_result = (
+                st.session_state.conversation_manager.process_message(prompt)
+)
+            result = conversation_result["state"]
 
-            # Extract new information with previous project context
-            requirement_data, correction = (
-                st.session_state.requirement_extractor.extract_requirements(
-                    user_message=prompt,
-                    current_data=current_data
-                )
-            )
-
-        result = convert_to_dict(requirement_data)
 
         # Save updated project information
         st.session_state.requirement_data = result

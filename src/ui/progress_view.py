@@ -1,8 +1,7 @@
 import streamlit as st
 import json
 
-from ui.language_manager import get_text
-
+from src.ui.language_manager import get_text
 
 # ==========================================
 # SAFE DATA HANDLING

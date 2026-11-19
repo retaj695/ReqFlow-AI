@@ -1,9 +1,9 @@
 import json
 import re
 
-from schemas import RequirementData, Correction
-from llm.llm_provider import LLMProvider
-from llm.prompt_manager import load_prompt
+from src.requirements.schemas import RequirementData, Correction
+from src.llm.llm_provider import LLMProvider
+from src.llm.prompt_manager import load_prompt
 
 
 

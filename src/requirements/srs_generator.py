@@ -1,6 +1,5 @@
-
-from schemas import RequirementData
-from validator import validate_requirement_data
+from src.requirements.schemas import RequirementData
+from src.requirements.validator import validate_requirement_data
 
 
 def generate_srs(data: RequirementData) -> str:

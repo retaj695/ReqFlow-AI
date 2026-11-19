@@ -1,6 +1,5 @@
 
-from schemas import RequirementData
-
+from src.requirements.schemas import RequirementData
 
 def validate_requirement_data(data: RequirementData):
     """

@@ -60,7 +60,7 @@ class ConversationManager:
             raise ValueError("User message cannot be empty.")
 
         # Extract information from the new client message
-        extracted_data = self.extractor.extract_requirements(
+        project_data, correction = self.extractor.extract_requirements(
             user_message,
             self.state
         )
@@ -68,14 +68,14 @@ class ConversationManager:
         # Update the conversation state with extracted information
         update_state(
             self.state,
-            extracted_data
+            project_data
         )
 
         # Handle any correction detected in the message
-        if extracted_data.get("correction"):
+        if correction.get("action") != "none":
             handle_correction(
                 self.state,
-                extracted_data
+                {"correction": correction}
             )
 
         # Recalculate missing required information
